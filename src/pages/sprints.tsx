@@ -1,7 +1,9 @@
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ArrowLeft, ArrowRight, CalendarRange, ChevronDown, CircleCheck, FlaskConical, History, Kanban, ListTodo, Plus, Rocket, Target, X, type LucideIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, CalendarRange, ChevronDown, CircleCheck, CircleHelp, FlaskConical, History, Kanban, ListTodo, Plus, Rocket, Target, X, type LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Tour, type TourStep } from '@/components/tour/tour';
+import { createPortal } from 'react-dom';
 import { Navigate } from 'react-router-dom';
 import { RutteLogo } from '@/components/brand/rutte';
 import { Button } from '@/components/ui/button';
@@ -57,10 +59,11 @@ function SizePicker({ task }: { task: Task }) {
   );
 }
 
-function TabButton({ on, onClick, icon: Icon, label }: { on: boolean; onClick: () => void; icon: LucideIcon; label: string }) {
+function TabButton({ on, onClick, icon: Icon, label, tour }: { on: boolean; onClick: () => void; icon: LucideIcon; label: string; tour: string }) {
   return (
     <button
       type="button"
+      data-tour={tour}
       role="tab"
       aria-selected={on}
       onClick={onClick}
@@ -79,7 +82,7 @@ function StartSprint({ onStarted }: { onStarted: () => void }) {
   const [weeks, setWeeks] = useState<1 | 2>(1);
   const end = format(addDays(new Date(), weeks * 7 - 1), 'yyyy-MM-dd');
   return (
-    <section className="mx-auto max-w-lg rounded-xl border border-border bg-card p-5 text-center">
+    <section data-tour="sp-main" className="mx-auto max-w-lg rounded-xl border border-border bg-card p-5 text-center">
       <span className="mx-auto grid size-12 place-items-center rounded-xl bg-primary/10 text-primary dark:text-neon">
         <Rocket className="size-6" aria-hidden />
       </span>
@@ -219,7 +222,7 @@ function SprintBoard({ sprint, tasks, velocity, onPlan }: { sprint: Sprint; task
   const daysLeft = differenceInCalendarDays(parseISO(sprint.end), new Date());
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
+      <section data-tour="sp-main" className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-foreground/55">
@@ -247,7 +250,7 @@ function SprintBoard({ sprint, tasks, velocity, onPlan }: { sprint: Sprint; task
           <Button variant="outline" size="sm" onClick={onPlan}>
             <Plus /> Adicionar do backlog
           </Button>
-          <Button size="sm" onClick={() => setClosing(true)}>
+          <Button size="sm" data-tour="sp-close" onClick={() => setClosing(true)}>
             <CircleCheck /> Encerrar sprint
           </Button>
         </div>
@@ -258,7 +261,7 @@ function SprintBoard({ sprint, tasks, velocity, onPlan }: { sprint: Sprint; task
           A sprint está vazia. <button type="button" onClick={onPlan} className="font-semibold text-primary hover:underline dark:text-neon">Escolha no backlog</button> o que vai entrar nela.
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-3">
+        <div data-tour="sp-board" className="grid gap-3 md:grid-cols-3">
           {COLS.map((c) => {
             const items = tasks.filter((t) => colOf(t) === c.id).sort(comparePriorityThenTime);
             return (
@@ -385,6 +388,51 @@ function SprintHistory({ sprints }: { sprints: Sprint[] }) {
   );
 }
 
+/* ----------------------------------- Tutorial ----------------------------------- */
+
+const TOUR_KEY = 'rutte:sprints-tour';
+/** Sem sprint em andamento, o quadro e o botão de encerrar ainda não existem: esses passos viram cartões no centro. */
+const tourSteps = (hasSprint: boolean): TourStep[] => [
+  {
+    title: 'Scrum pessoal na Rutte',
+    text: 'Em vez de uma lista sem fim, você trabalha em ciclos curtos: escolhe o que fazer, faz, e no fim olha o que deu certo. O ciclo é: Backlog → Sprint → Quadro → Encerrar.',
+  },
+  {
+    target: '[data-tour="sp-tab-backlog"]',
+    title: '1. Backlog: tudo o que você precisa fazer',
+    text: 'Aqui aparecem seus afazeres em aberto. Dê um tamanho a cada um: P (pequeno, 1 ponto), M (médio, 3) ou G (grande, 5). Depois toque em "+ Sprint" no que vai fazer agora.',
+  },
+  {
+    target: '[data-tour="sp-tab-sprint"]',
+    title: '2. Sprint: o ciclo da semana',
+    text: 'Uma sprint dura 1 ou 2 semanas e tem um objetivo claro, como "Fechar os pedidos da semana". Só existe uma sprint por vez.',
+  },
+  {
+    target: '[data-tour="sp-main"]',
+    title: 'Comece ou acompanhe por aqui',
+    text: 'Sem sprint, este é o lugar para escrever o objetivo e escolher a duração. Com sprint em andamento, mostra os dias que faltam e quantos pontos você já fez.',
+  },
+  {
+    target: hasSprint ? '[data-tour="sp-board"]' : undefined,
+    title: '3. Quadro: A fazer, Fazendo e Feito',
+    text: 'Mova cada afazer com as setas. Ao chegar em Feito, ele fica concluído em toda a Rutte. O X tira o afazer da sprint e devolve ao backlog.',
+  },
+  {
+    target: hasSprint ? '[data-tour="sp-close"]' : undefined,
+    title: '4. Encerrar a sprint',
+    text: 'No último dia, encerre: você vê o que entregou e responde 3 perguntas rápidas (o que foi bem, o que atrapalhou, o que vai mudar). O que não terminou volta para o backlog.',
+  },
+  {
+    target: '[data-tour="sp-tab-hist"]',
+    title: '5. Histórico e a sua média',
+    text: 'Cada sprint fica guardada com o que foi entregue e a retrospectiva. Com o tempo, a Rutte calcula a sua média de pontos e avisa quando você planejar mais do que costuma entregar.',
+  },
+  {
+    title: 'Rotina sugerida',
+    text: 'Segunda: 10 minutos para escolher no backlog o que entra na sprint. Todo dia: mova os cartões no quadro. Último dia: encerre e faça a retrospectiva. Toque em "Como funciona" sempre que quiser rever.',
+  },
+];
+
 /* ------------------------------------ Página ------------------------------------ */
 
 type Tab = 'sprint' | 'backlog' | 'historico';
@@ -395,6 +443,27 @@ export function SprintsPage() {
   const { data: allTasks = [] } = useTasks();
   const { data: scoped = [] } = useScopedTasks();
   const [tab, setTab] = useState<Tab>('sprint');
+  const [tour, setTour] = useState(false);
+  // primeira visita: mostra o tutorial sozinho
+  useEffect(() => {
+    if (!labs) return;
+    try {
+      if (!localStorage.getItem(TOUR_KEY)) {
+        const h = setTimeout(() => setTour(true), 600);
+        return () => clearTimeout(h);
+      }
+    } catch {
+      /* sem armazenamento: não abre sozinho */
+    }
+  }, [labs]);
+  const endTour = () => {
+    setTour(false);
+    try {
+      localStorage.setItem(TOUR_KEY, '1');
+    } catch {
+      /* ignora */
+    }
+  };
 
   const active = sprints.find((s) => s.status === 'ativa') ?? null;
   const closed = sprints.filter((s) => s.status === 'encerrada');
@@ -420,12 +489,15 @@ export function SprintsPage() {
           </h1>
           <p className="mt-1 max-w-2xl text-foreground/60">Scrum pessoal: escolha o que fazer em ciclos curtos, acompanhe no quadro e veja o quanto você entrega.</p>
         </div>
+        <Button variant="outline" onClick={() => (setTab('sprint'), setTour(true))}>
+          <CircleHelp /> Como funciona
+        </Button>
       </header>
 
       <div role="tablist" aria-label="Seções" className="inline-flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1">
-        <TabButton on={tab === 'sprint'} onClick={() => setTab('sprint')} icon={CalendarRange} label={active ? `Sprint ${active.number}` : 'Sprint atual'} />
-        <TabButton on={tab === 'backlog'} onClick={() => setTab('backlog')} icon={ListTodo} label={`Backlog (${backlog.length})`} />
-        <TabButton on={tab === 'historico'} onClick={() => setTab('historico')} icon={History} label="Histórico" />
+        <TabButton on={tab === 'sprint'} onClick={() => setTab('sprint')} icon={CalendarRange} label={active ? `Sprint ${active.number}` : 'Sprint atual'} tour="sp-tab-sprint" />
+        <TabButton on={tab === 'backlog'} onClick={() => setTab('backlog')} icon={ListTodo} label={`Backlog (${backlog.length})`} tour="sp-tab-backlog" />
+        <TabButton on={tab === 'historico'} onClick={() => setTab('historico')} icon={History} label="Histórico" tour="sp-tab-hist" />
       </div>
 
       <div role="tabpanel">
@@ -434,6 +506,9 @@ export function SprintsPage() {
         {tab === 'backlog' && <Backlog tasks={backlog} active={active} inSprint={sprintTasks.reduce((n, t) => n + ptsOf(t), 0)} />}
         {tab === 'historico' && <SprintHistory sprints={closed} />}
       </div>
+
+      {/* fora da área animada da página (o transform dela desloca o destaque) */}
+      {tour && createPortal(<Tour steps={tourSteps(!!active && tab === 'sprint')} onFinish={endTour} />, document.body)}
     </div>
   );
 }

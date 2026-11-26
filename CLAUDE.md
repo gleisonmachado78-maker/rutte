@@ -198,7 +198,7 @@ login); item do menu com `labs: true` e a página redireciona para o Início se 
 `Database.sprints` (número, objetivo, início/fim, ativa/encerrada, pontos planejados/entregues, retro) e nos afazeres `sprintId` +
 `points` (P=1, M=3, G=5; sem tamanho conta 1). Uma sprint ativa por vez (1 ou 2 semanas). Abas: Sprint (quadro A fazer/Fazendo/Feito
 pelo status, setas para mover), Backlog (abertos sem sprint, do contexto escolhido) e Histórico (entregue + retrospectiva). Encerrar
-(`closeSprint`) grava o resultado e devolve ao backlog o que não terminou; velocidade = média das 3 últimas. Recorrência gerada sai sem sprint.
+(`closeSprint`) grava o resultado e devolve ao backlog o que não terminou; velocidade = média das 3 últimas. Recorrência gerada sai sem sprint. Tutorial próprio (`tourSteps`, componente `Tour` via portal no body: dentro da página o transform da animação desloca o destaque); abre sozinho na 1ª visita (`rutte:sprints-tour`) e no botão "Como funciona".
 
 ## Sonhos e metas (rota /finance)
 
