@@ -191,6 +191,15 @@ e `text` simples (busca/prévia/afazer); nota antiga sem `html` abre via `textTo
 + fonte da nota (`NoteBox.font`, `lib/note-fonts.ts`; Google Fonts extras só carregam ao abrir as Notas). Não usar textarea com
 height='auto' sem guardar a rolagem (`scrollParent` em note-card) — fazia a tela pular para cima ao digitar.
 
+## Sprints (teste, rota /sprints)
+
+Recurso em teste, só o dono vê: `useLabs()` (`lib/labs.ts`: e-mail = `OWNER_EMAIL` ou `localStorage['rutte:labs']='1'` para testar sem
+login); item do menu com `labs: true` e a página redireciona para o Início se não for o dono. Scrum pessoal (`src/pages/sprints.tsx`):
+`Database.sprints` (número, objetivo, início/fim, ativa/encerrada, pontos planejados/entregues, retro) e nos afazeres `sprintId` +
+`points` (P=1, M=3, G=5; sem tamanho conta 1). Uma sprint ativa por vez (1 ou 2 semanas). Abas: Sprint (quadro A fazer/Fazendo/Feito
+pelo status, setas para mover), Backlog (abertos sem sprint, do contexto escolhido) e Histórico (entregue + retrospectiva). Encerrar
+(`closeSprint`) grava o resultado e devolve ao backlog o que não terminou; velocidade = média das 3 últimas. Recorrência gerada sai sem sprint.
+
 ## Sonhos e metas (rota /finance)
 
 `/finance` (`src/pages/finance.tsx`, `src/lib/finance.ts`; só no contexto Pessoal). Feito para ser **simples**: contas sem juros nem

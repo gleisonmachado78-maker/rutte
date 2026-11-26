@@ -28,6 +28,7 @@ export const qk = {
   links: ['links'] as const,
   dreams: ['dreams'] as const,
   finance: ['finance'] as const,
+  sprints: ['sprints'] as const,
 };
 
 export const useTasks = () => useQuery({ queryKey: qk.tasks, queryFn: api.listTasks });
@@ -454,6 +455,45 @@ export function useDeleteGratitude() {
   return useMutation({
     mutationFn: api.deleteGratitude,
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.gratitude }),
+    onError: errorToast,
+  });
+}
+
+/* ---------------------------------- Sprints (teste) ---------------------------------- */
+
+export const useSprints = () => useQuery({ queryKey: qk.sprints, queryFn: api.listSprints });
+
+export function useStartSprint() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.startSprint,
+    onSuccess: (s) => {
+      qc.invalidateQueries({ queryKey: qk.sprints });
+      toast.success(`Sprint ${s.number} começou`, { description: s.goal || undefined });
+    },
+    onError: errorToast,
+  });
+}
+
+export function useUpdateSprint() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: Parameters<typeof api.updateSprint>[1] }) => api.updateSprint(id, patch),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.sprints }),
+    onError: errorToast,
+  });
+}
+
+export function useCloseSprint() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, retro }: { id: string; retro: Parameters<typeof api.closeSprint>[1] }) => api.closeSprint(id, retro),
+    onSuccess: (s) => {
+      qc.invalidateQueries({ queryKey: qk.sprints });
+      qc.invalidateQueries({ queryKey: qk.tasks });
+      celebrate({ count: 40 });
+      toast.success(`Sprint ${s.number} encerrada`, { description: `${s.done ?? 0} de ${s.planned ?? 0} pontos entregues.` });
+    },
     onError: errorToast,
   });
 }

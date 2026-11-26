@@ -12,6 +12,7 @@ import {
   Ellipsis,
   GraduationCap,
   HandHeart,
+  Kanban,
   Layers,
   Link2,
   LayoutDashboard,
@@ -37,6 +38,7 @@ import {
 import { Suspense, useEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { PageErrorBoundary } from '@/components/layout/page-error-boundary';
+import { useLabs } from '@/lib/labs';
 import { DevCredit } from '@/components/brand/credit';
 import { BRAND, RutteLogo } from '@/components/brand/rutte';
 import { FocusEngine, FocusPill } from '@/components/focus/focus-engine';
@@ -65,6 +67,8 @@ interface NavEntry {
   personalOnly?: boolean;
   module?: 'gym' | 'life';
   group: 'organizar' | 'evoluir' | 'ajustes';
+  /** recurso em teste: só o dono vê */
+  labs?: boolean;
   /** aparece na barra inferior do celular (o resto fica em "Mais") */
   primary?: boolean;
 }
@@ -76,6 +80,7 @@ const NAV: NavEntry[] = [
   { to: '/focus', label: 'Foco', icon: Timer, group: 'organizar', primary: true },
   { to: '/notes', label: 'Notas', icon: StickyNote, group: 'organizar' },
   { to: '/links', label: 'Links', icon: Link2, group: 'organizar' },
+  { to: '/sprints', label: 'Sprints (teste)', short: 'Sprints', icon: Kanban, labs: true, group: 'organizar' },
   { to: '/assistant', label: 'Rutte IA', short: 'IA', icon: Sparkles, group: 'organizar' },
   { to: '/life', label: 'Roda da Vida', short: 'Roda', icon: ChartPie, module: 'life', group: 'evoluir' },
   { to: '/finance', label: 'Sonhos e metas', short: 'Sonhos', icon: Target, personalOnly: true, group: 'evoluir' },
@@ -90,7 +95,8 @@ const GROUP_LABEL = { organizar: 'Organizar', evoluir: 'Evoluir', ajustes: 'Ajus
 function useNav() {
   const scope = useUI((s) => s.scope);
   const modules = useModules();
-  return NAV.filter((n) => !(n.personalOnly && scope === 'BUSINESS') && (!n.module || modules[n.module]));
+  const labs = useLabs();
+  return NAV.filter((n) => !(n.personalOnly && scope === 'BUSINESS') && (!n.module || modules[n.module]) && (!n.labs || labs));
 }
 
 const SCOPES: { value: ScopeFilter; label: string; icon: LucideIcon }[] = [
