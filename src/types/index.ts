@@ -85,10 +85,6 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   completedAt?: string;
-  /** sprint em que está (Sprints, teste) */
-  sprintId?: string;
-  /** tamanho: 1 = P, 3 = M, 5 = G */
-  points?: number;
 }
 
 export interface Category {
@@ -442,26 +438,4 @@ export interface DreamPlanConfig {
   negocio: PlanSource;
   /** corrigir o preço do sonho pela inflação */
   inflation: boolean;
-}
-
-/* ----------------------------------- Sprints (teste) ----------------------------------- */
-
-/** Ciclo curto de trabalho (Scrum pessoal). */
-export interface Sprint {
-  id: string;
-  /** número sequencial (Sprint 1, 2…) */
-  number: number;
-  goal: string;
-  /** yyyy-MM-dd */
-  start: string;
-  end: string;
-  status: 'ativa' | 'encerrada';
-  /** pontos planejados e entregues (gravados ao encerrar) */
-  planned?: number;
-  done?: number;
-  doneTitles?: string[];
-  retro?: { good: string; bad: string; change: string };
-  createdAt: string;
-  updatedAt: string;
-  closedAt?: string;
 }

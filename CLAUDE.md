@@ -191,15 +191,6 @@ e `text` simples (busca/prévia/afazer); nota antiga sem `html` abre via `textTo
 + fonte da nota (`NoteBox.font`, `lib/note-fonts.ts`; Google Fonts extras só carregam ao abrir as Notas). Não usar textarea com
 height='auto' sem guardar a rolagem (`scrollParent` em note-card) — fazia a tela pular para cima ao digitar.
 
-## Sprints (teste, rota /sprints)
-
-Recurso em teste, só o dono vê: `useLabs()` (`lib/labs.ts`: e-mail = `OWNER_EMAIL` ou `localStorage['rutte:labs']='1'` para testar sem
-login); item do menu com `labs: true` e a página redireciona para o Início se não for o dono. Scrum pessoal (`src/pages/sprints.tsx`):
-`Database.sprints` (número, objetivo, início/fim, ativa/encerrada, pontos planejados/entregues, retro) e nos afazeres `sprintId` +
-`points` (P=1, M=3, G=5; sem tamanho conta 1). Uma sprint ativa por vez (1 ou 2 semanas). Abas: Sprint (quadro A fazer/Fazendo/Feito
-pelo status, setas para mover), Backlog (abertos sem sprint, do contexto escolhido) e Histórico (entregue + retrospectiva). Encerrar
-(`closeSprint`) grava o resultado e devolve ao backlog o que não terminou; velocidade = média das 3 últimas. Recorrência gerada sai sem sprint. Tutorial próprio (`tourSteps`, componente `Tour` via portal no body: dentro da página o transform da animação desloca o destaque); abre sozinho na 1ª visita (`rutte:sprints-tour`) e no botão "Como funciona".
-
 ## Sonhos e metas (rota /finance)
 
 `/finance` (`src/pages/finance.tsx`, `src/lib/finance.ts`; só no contexto Pessoal). Feito para ser **simples**: contas sem juros nem
@@ -270,7 +261,8 @@ e `supabase/functions/send-reminders` (Deno + web-push, sem verificação de JWT
 alertas quando o push está ligado; o SW (`push`) repassa para a tela se ela estiver aberta (sem duplicar, pela `tag`).
 Páginas públicas sem login: `/sobre` (apresentação, `pages/landing.tsx`), `/privacidade`, `/termos` (`pages/public-pages.tsx`), fora do AuthGate no App.tsx.
 Apresentação: o AuthGate mostra `LandingPage` a quem não entrou (visitante novo); quem já entrou antes (`rutte:last-email`) ou chega com `?entrar`/`?criar` vai direto ao formulário. Login com painel da marca ao lado em telas grandes (`AuthAside`) e botão "Conhecer a Rutte".
-Planos (base de SaaS, sem cobrança): `src/lib/plans.ts` (`PLANS` Grátis/Pro/Empresa, `price: null` = "Em breve" — o dono define os valores; `currentPlan()` = Beta com tudo liberado; `planAllows()` para limitar no futuro). Aparece na apresentação (#planos) e em Configurações → Plano (`components/settings/plan-tab.tsx`, uso da conta); selo "Beta" no menu da conta.
+Recursos em teste só para o dono: `useLabs()` (`lib/labs.ts`) + `labs: true` no item do menu (a aba Sprints foi testada e removida em 30/11/2026).
+Planos (base de SaaS, sem cobrança): `src/lib/plans.ts` (`PLANS` Grátis/Pro/Empresa, preços definidos pelo dono: Pro R$ 19,90/mês ou R$ 199/ano, Empresa R$ 39,90/mês ou R$ 399/ano (`yearly`, `yearlyNote`); `currentPlan()` = Beta com tudo liberado; `planAllows()` para limitar no futuro). Aparece na apresentação (#planos) e em Configurações → Plano (`components/settings/plan-tab.tsx`, uso da conta); selo "Beta" no menu da conta.
 Aba Configurações (`pages/settings.tsx`, rota `/settings?tab=geral|alertas|google|ia|maps|dados`, grupo "Ajustes" no menu):
 os painéis de alertas, Google Agenda, Rutte IA, Google Maps e backup usam `PanelFrame` (`layout/panel-frame.tsx`) — o mesmo
 componente vira janela (Dialog) ou seção da página com `inline`. Use `PTitle`/`PDesc` no lugar de DialogTitle/Description.

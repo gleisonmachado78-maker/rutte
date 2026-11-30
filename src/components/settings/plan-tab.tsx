@@ -1,7 +1,7 @@
 import { Check, Crown, NotebookPen, Sparkles, Timer, CircleCheck } from 'lucide-react';
 import { useAuth } from '@/components/auth/auth-gate';
 import { useFocusSessions, useNotes, useTasks } from '@/hooks/use-data';
-import { currentPlan, formatPrice, PLANS } from '@/lib/plans';
+import { currentPlan, formatPrice, PLANS, yearlyNote } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 
 /** Aba "Plano" das Configurações: plano atual, uso da conta e os planos que vão existir. */
@@ -50,7 +50,7 @@ export function PlanTab() {
 
       <section aria-labelledby="planos-futuros" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <h2 id="planos-futuros" className="text-lg font-bold">Planos</h2>
-        <p className="mt-1 text-sm text-foreground/65">O que cada plano vai incluir depois do beta.</p>
+        <p className="mt-1 text-sm text-foreground/65">Valores depois do beta. Enquanto o beta durar, você usa tudo sem pagar nada.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {PLANS.map((p) => (
             <div key={p.id} className={cn('relative flex flex-col rounded-xl border p-4', p.highlight ? 'border-primary/60 bg-primary/5' : 'border-border')}>
@@ -61,6 +61,7 @@ export function PlanTab() {
                 {formatPrice(p.price)}
                 {p.price !== null && p.price > 0 && <span className="text-sm font-normal text-foreground/50">/mês</span>}
               </p>
+              {yearlyNote(p) && <p className="text-xs text-foreground/55">{yearlyNote(p)}</p>}
               <ul className="mt-3 space-y-1.5 text-sm">
                 {p.bullets.map((b) => (
                   <li key={b} className="flex gap-2 text-foreground/80">

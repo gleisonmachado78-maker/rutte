@@ -1,5 +1,5 @@
 import { addDays, format, subDays } from 'date-fns';
-import type { Category, Contact, Dream, FinanceBudget, Sprint, FocusSession, GratitudeEntry, GymData, LifeLink, NoteBox, Notebook, Project, Task, UserProfile, WheelAssessment } from '@/types';
+import type { Category, Contact, Dream, FinanceBudget, FocusSession, GratitudeEntry, GymData, LifeLink, NoteBox, Notebook, Project, Task, UserProfile, WheelAssessment } from '@/types';
 import { createGymSeed } from '@/lib/gym';
 
 export const USER_ID = 'user_1';
@@ -34,8 +34,6 @@ export interface Database {
   dreams?: Dream[];
   /** orçamento do mês (renda, gastos e rendimento estimado) */
   finance?: FinanceBudget;
-  /** sprints (Scrum pessoal, teste) */
-  sprints?: Sprint[];
 }
 
 export type RelationshipStatus = 'casal' | 'solteiro';

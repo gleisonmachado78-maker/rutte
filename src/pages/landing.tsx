@@ -23,7 +23,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { DevCredit } from '@/components/brand/credit';
 import { RutteLogo } from '@/components/brand/rutte';
-import { formatPrice, PLANS } from '@/lib/plans';
+import { formatPrice, PLANS, yearlyNote } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 
 /**
@@ -67,7 +67,7 @@ const STEPS = [
 ];
 
 const FAQ = [
-  { q: 'A Rutte é paga?', a: 'Durante o beta, todos os recursos estão liberados de graça. Quando os planos pagos chegarem, você será avisado com antecedência e o plano Grátis continua existindo.' },
+  { q: 'A Rutte é paga?', a: 'Durante o beta, todos os recursos estão liberados de graça. Depois, o Pro custa R$ 19,90 por mês e o Empresa R$ 39,90 (no plano anual, 2 meses saem de graça). Você será avisado com antecedência e o plano Grátis continua existindo.' },
   { q: 'Funciona no celular?', a: 'Sim. A Rutte abre no navegador do celular e pode ser instalada na tela inicial como um app (Android e iPhone), com alertas de compromissos.' },
   { q: 'Meus dados ficam seguros?', a: 'Cada conta só enxerga os próprios dados. Imagens das notas e PDFs ficam apenas no seu aparelho, e você pode exportar ou apagar tudo quando quiser.' },
   { q: 'Dá para separar vida pessoal e trabalho?', a: 'Sim. Existe o lado Pessoal e o lado Empresa, cada um com sua cor, seus afazeres e suas notas. Você alterna com um toque.' },
@@ -262,7 +262,7 @@ export function LandingPage({ onAuth }: { onAuth?: (m: AuthMode) => void }) {
         </Section>
 
         {/* --------------------------------- planos --------------------------------- */}
-        <Section id="planos" eyebrow="Planos" title="Comece grátis. Cresça quando quiser." desc="Durante o beta, todas as contas têm acesso completo, sem custo. Os planos pagos ainda vão chegar.">
+        <Section id="planos" eyebrow="Planos" title="Comece grátis. Cresça quando quiser." desc="Durante o beta, todas as contas têm acesso completo, sem custo. Depois, os valores abaixo, sem fidelidade: cancele quando quiser.">
           <div className="grid gap-4 lg:grid-cols-3">
             {PLANS.map((p) => (
               <div key={p.id} className={cn('relative flex flex-col rounded-2xl border p-6', p.highlight ? 'border-[#FF2E3B]/60 bg-[#B91B1C]/10 shadow-[0_0_0_1px_rgb(255_46_59/.25),0_20px_60px_-30px_rgb(255_46_59/.6)]' : 'border-white/10 bg-white/[0.03]')}>
@@ -273,6 +273,7 @@ export function LandingPage({ onAuth }: { onAuth?: (m: AuthMode) => void }) {
                   <span className="font-brand text-4xl font-bold">{formatPrice(p.price)}</span>
                   {p.price !== null && p.price > 0 && <span className="text-sm text-white/50">/mês</span>}
                 </p>
+                <p className="mt-1 h-4 text-xs text-white/50">{yearlyNote(p) ?? ''}</p>
                 <ul className="mt-5 flex-1 space-y-2.5 text-sm">
                   {p.bullets.map((b) => (
                     <li key={b} className="flex gap-2 text-white/80">

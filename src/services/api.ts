@@ -11,7 +11,6 @@ import type {
   Dream,
   DreamDeposit,
   FinanceBudget,
-  Sprint,
   Exercise,
   FocusSession,
   GratitudeEntry,
@@ -215,7 +214,6 @@ export const api = {
           dueDate: nextDue,
           startDate: undefined,
           completedAt: undefined,
-          sprintId: undefined,
           subtasks: task.subtasks.map((s) => ({ ...s, id: uid('st'), isCompleted: false })),
           history: [entry('CREATED', 'Criada automaticamente pela recorrência')],
           createdAt: now,
@@ -427,55 +425,6 @@ export const api = {
     db.gratitude = (db.gratitude ?? []).filter((g) => g.id !== id);
     persist();
     return delay(undefined);
-  },
-
-  /* ------------------------------ Sprints (teste) ------------------------------ */
-  async listSprints(): Promise<Sprint[]> {
-    return delay([...(load().sprints ?? [])].sort((a, b) => b.number - a.number));
-  },
-  /** Começa uma sprint nova (só uma ativa por vez). */
-  async startSprint(data: { goal: string; start: string; end: string }): Promise<Sprint> {
-    const db = load();
-    const list = db.sprints ?? [];
-    if (list.some((s) => s.status === 'ativa')) throw new Error('Já existe uma sprint em andamento');
-    const now = new Date().toISOString();
-    const sprint: Sprint = { ...data, id: uid('sp'), number: list.reduce((n, s) => Math.max(n, s.number), 0) + 1, status: 'ativa', createdAt: now, updatedAt: now };
-    db.sprints = [...list, sprint];
-    persist();
-    return delay(sprint);
-  },
-  async updateSprint(id: string, patch: Partial<Pick<Sprint, 'goal' | 'end'>>): Promise<Sprint> {
-    const db = load();
-    const now = new Date().toISOString();
-    let out: Sprint | undefined;
-    db.sprints = (db.sprints ?? []).map((s) => (s.id === id ? (out = { ...s, ...patch, updatedAt: now }) : s));
-    if (!out) throw new Error('Sprint não encontrada');
-    persist();
-    return delay(out);
-  },
-  /** Encerra: grava o resultado e devolve ao backlog o que não terminou. */
-  async closeSprint(id: string, retro: Sprint['retro']): Promise<Sprint> {
-    const db = load();
-    const sprint = (db.sprints ?? []).find((s) => s.id === id);
-    if (!sprint) throw new Error('Sprint não encontrada');
-    const now = new Date().toISOString();
-    const inSprint = db.tasks.filter((t) => t.sprintId === id);
-    const done = inSprint.filter((t) => t.status === 'COMPLETED');
-    const closed: Sprint = {
-      ...sprint,
-      status: 'encerrada',
-      planned: inSprint.filter((t) => t.status !== 'CANCELLED').reduce((n, t) => n + (t.points ?? 1), 0),
-      done: done.reduce((n, t) => n + (t.points ?? 1), 0),
-      doneTitles: done.map((t) => t.title),
-      retro,
-      closedAt: now,
-      updatedAt: now,
-    };
-    db.sprints = (db.sprints ?? []).map((s) => (s.id === id ? closed : s));
-    // o que não terminou volta para o backlog (o que foi entregue fica registrado na sprint)
-    db.tasks = db.tasks.map((t) => (t.sprintId === id && t.status !== 'COMPLETED' && t.status !== 'CANCELLED' ? { ...t, sprintId: undefined, updatedAt: now } : t));
-    persist();
-    return delay(closed);
   },
 
   /* --------------------------- Finanças e sonhos --------------------------- */
