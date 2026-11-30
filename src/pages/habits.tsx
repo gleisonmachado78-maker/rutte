@@ -1,17 +1,20 @@
 import { format, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Check, ChartPie, Flame, Pencil, Plus, Trash2, Trophy } from 'lucide-react';
+import { Check, ChartPie, Flame, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { RutteLogo } from '@/components/brand/rutte';
+import { HabitBadges, HabitCalendar, TicoHero } from '@/components/habits/habit-widgets';
+import { Tico } from '@/components/habits/tico';
 import { Button } from '@/components/ui/button';
 import { askConfirm } from '@/components/ui/confirm';
-import { Input, Label, Progress, Select } from '@/components/ui/form-controls';
+import { Input, Label, Select } from '@/components/ui/form-controls';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/sheet';
-import { useDeleteHabit, useHabits, useSaveHabit, useToggleHabit, useWheelAssessments } from '@/hooks/use-data';
+import { useDeleteHabit, useHabits, useSaveHabit, useToggleHabit, useUser, useWheelAssessments } from '@/hooks/use-data';
 import { celebrate } from '@/lib/fx';
-import { bestStreak, currentStreak, dueOn, HABIT_IDEAS, iso, rate30, WEEKDAYS } from '@/lib/habits';
+import { badgesFor, bestStreak, currentStreak, dueOn, HABIT_IDEAS, iso, overallStreak, rate30, ticoMood, ticoStage, WEEKDAYS } from '@/lib/habits';
+import { firstName } from '@/lib/onboarding';
 import { LIFE_AREA_BY_ID, LIFE_AREAS } from '@/lib/life-areas';
 import { cn } from '@/lib/utils';
 import type { Habit, LifeAreaId } from '@/types';
@@ -238,6 +241,39 @@ export function HabitsPage() {
   const dueToday = active.filter((h) => dueOn(h, today));
   const offToday = active.filter((h) => !dueOn(h, today));
   const doneCount = dueToday.filter((h) => h.log.includes(iso(today))).length;
+  const { data: user } = useUser();
+  const name = user ? firstName(user.name) : '';
+
+  // Tico: sequência geral, humor, fase e reações
+  const ov = useMemo(() => overallStreak(active), [active]);
+  const stage = ticoStage(ov.streak);
+  const [anim, setAnim] = useState<'hop' | 'dance' | null>(null);
+  const [seed, setSeed] = useState(() => Date.now());
+  const mood = ticoMood(active, ov.broken);
+  const weekStart = iso(subDays(today, (today.getDay() + 6) % 7));
+  const protectionUsed = [...ov.protectedDays].some((k) => k >= weekStart);
+  const badges = useMemo(() => badgesFor(active), [active]);
+  const react = (a: 'hop' | 'dance', ms: number) => {
+    setAnim(a);
+    setSeed(Date.now());
+    window.setTimeout(() => setAnim(null), ms);
+  };
+  // o Tico evoluiu? comemora uma vez por fase
+  useEffect(() => {
+    if (!active.length) return;
+    try {
+      const prev = Number(localStorage.getItem('rutte:tico-stage') ?? -1);
+      if (stage.id > prev && prev >= 0) {
+        react('dance', 2100);
+        celebrate({ count: 70, spread: 100 });
+        toast.success(`O Tico evoluiu: ${stage.name}!`, { description: `Ele ${stage.desc}.` });
+      }
+      localStorage.setItem('rutte:tico-stage', String(stage.id));
+    } catch {
+      /* sem armazenamento */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage.id, active.length]);
 
   // áreas mais fracas da última Roda da Vida → sugestões de hábitos
   const suggestions = useMemo(() => {
@@ -254,9 +290,11 @@ export function HabitsPage() {
   };
   const onToggled = (done: boolean) => {
     if (done && doneCount + 1 === dueToday.length && dueToday.length > 0) {
+      react('dance', 2100);
       celebrate({ count: 50, spread: 80 });
-      toast.success('Dia completo!', { description: 'Todos os hábitos de hoje feitos.' });
-    }
+      toast.success('Dia completo!', { description: name ? `O Tico está dançando por você, ${name}!` : 'O Tico está dançando por você!' });
+    } else if (done) react('hop', 500);
+    else setSeed(Date.now());
   };
 
   return (
@@ -277,27 +315,24 @@ export function HabitsPage() {
       </header>
 
       {active.length > 0 && (
-        <section aria-labelledby="hb-today" className="rounded-xl border border-border bg-card p-4 sm:p-5">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <h2 id="hb-today" className="font-bold first-letter:uppercase">
-                {format(today, "EEEE, d 'de' MMMM", { locale: ptBR })}
-              </h2>
-              <p className="text-sm text-foreground/60">{dueToday.length === 0 ? 'Nenhum hábito para hoje.' : doneCount === dueToday.length ? 'Dia completo. Parabéns!' : `${doneCount} de ${dueToday.length} feitos hoje`}</p>
-            </div>
-            {dueToday.length > 0 && doneCount === dueToday.length && <Trophy className="size-7 text-primary dark:text-neon" aria-hidden />}
-          </div>
-          {dueToday.length > 0 && <Progress value={(doneCount / dueToday.length) * 100} className="mt-3" label="Hábitos feitos hoje" />}
-        </section>
+        <TicoHero
+          streak={ov.streak}
+          mood={mood}
+          anim={anim}
+          name={name}
+          seed={seed}
+          doneCount={doneCount}
+          dueCount={dueToday.length}
+          protectionUsed={protectionUsed}
+          onPoke={() => react('hop', 500)}
+        />
       )}
 
       {active.length === 0 ? (
         <div className="grid place-items-center gap-2 rounded-xl border border-dashed border-border p-8 text-center">
-          <span className="grid size-12 place-items-center rounded-xl bg-primary/10 text-primary dark:text-neon">
-            <Flame className="size-6" aria-hidden />
-          </span>
-          <p className="mt-1 font-semibold">Crie o seu primeiro hábito</p>
-          <p className="max-w-md text-sm text-foreground/60">Comece com um ou dois, pequenos. Toque numa ideia abaixo ou crie o seu.</p>
+          <Tico stage={0} mood="ok" size={130} />
+          <p className="mt-1 font-semibold">Conheça o Tico, o neto da Rutte</p>
+          <p className="max-w-md text-sm text-foreground/60">Ele ainda está no ovo. Crie o seu primeiro hábito e faça um dia: o Tico nasce e vai crescendo com a sua sequência.</p>
           <Button className="mt-2" onClick={() => open()}>
             <Plus /> Novo hábito
           </Button>
@@ -324,6 +359,13 @@ export function HabitsPage() {
             </section>
           )}
         </>
+      )}
+
+      {active.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <HabitCalendar habits={active} protectedDays={ov.protectedDays} />
+          <HabitBadges badges={badges} />
+        </div>
       )}
 
       {suggestions.list.length > 0 && (

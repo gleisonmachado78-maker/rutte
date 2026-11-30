@@ -21,6 +21,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { RutteLogo } from '@/components/brand/rutte';
 import { TaskCard } from '@/components/tasks/task-card';
+import { TicoCard } from '@/components/habits/habit-widgets';
 import { GoalGuideDialog } from '@/components/goals/goal-guide';
 import { Button } from '@/components/ui/button';
 import { useModules, useScopedTasks, useTasks, useUser, useWheelAssessments } from '@/hooks/use-data';
@@ -155,6 +156,8 @@ export function DashboardPage() {
         <Kpi label="Em andamento" value={inProgress.length} icon={CirclePlay} onClick={() => goTasks({ statuses: ['IN_PROGRESS'] })} />
         <Kpi label="Concluídas" value={completed.length} icon={CircleCheck} tone="success" onClick={() => goTasks({ statuses: ['COMPLETED'] })} />
       </section>
+
+      <TicoCard />
 
       {user && user.goals.length > 0 ? (
         <GoalsSummary goals={user.goals} />

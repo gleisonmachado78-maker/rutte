@@ -40,6 +40,7 @@ import { Suspense, useEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { PageErrorBoundary } from '@/components/layout/page-error-boundary';
 import { useLabs } from '@/lib/labs';
+import { useTicoReminder } from '@/components/habits/tico-reminder';
 import { DevCredit } from '@/components/brand/credit';
 import { BRAND, RutteLogo } from '@/components/brand/rutte';
 import { FocusEngine, FocusPill } from '@/components/focus/focus-engine';
@@ -382,6 +383,7 @@ export function AppLayout() {
   const location = useLocation();
   useAlertsRunner();
   const nav = useNav();
+  useTicoReminder();
   const primary = nav.filter((n) => n.primary);
   const more = nav.filter((n) => !n.primary);
   const showOnboarding = onboardingOpen || (!userLoading && user === null);

@@ -76,3 +76,154 @@ export const HABIT_IDEAS: Record<LifeAreaId, string[]> = {
   espiritualidade: ['Oração da manhã', 'Leitura bíblica', 'Gratidão antes de dormir'],
   lazer: ['Fazer algo só por prazer', 'Uma hora de hobby', 'Passeio ao ar livre'],
 };
+
+/* ------------------------------ Sequência geral (Tico) ------------------------------ */
+
+export type DayStatus = 'perfeito' | 'parcial' | 'vazio' | 'folga' | 'protegido' | 'futuro' | 'antes';
+
+/** Situação de um dia considerando todos os hábitos. */
+export function dayStatus(habits: Habit[], date: Date): Exclude<DayStatus, 'protegido'> {
+  const k = iso(date);
+  if (k > iso(new Date())) return 'futuro';
+  const live = habits.filter((h) => !h.archived && h.createdAt.slice(0, 10) <= k);
+  if (!live.length) return 'antes';
+  const due = live.filter((h) => dueOn(h, date));
+  const done = live.filter((h) => h.log.includes(k));
+  if (!due.length) return done.length ? 'perfeito' : 'folga';
+  const doneDue = due.filter((h) => h.log.includes(k)).length;
+  return doneDue === due.length ? 'perfeito' : done.length ? 'parcial' : 'vazio';
+}
+
+/** Semana (segunda a domingo) de uma data, para a proteção de sequência. */
+const weekKey = (d: Date) => iso(subDays(d, (d.getDay() + 6) % 7));
+
+export interface OverallStreak {
+  /** dias seguidos com pelo menos um hábito feito */
+  streak: number;
+  /** dias salvos pela proteção (1 por semana) */
+  protectedDays: Set<string>;
+  /** a sequência acabou de quebrar (ontem ficou vazio e não havia proteção) */
+  broken: boolean;
+}
+
+/**
+ * Sequência geral: conta os dias com pelo menos um hábito feito. Folgas não contam nem quebram.
+ * Hoje em aberto não quebra. Um dia vazio por semana é salvo pela proteção (não soma, mas não quebra).
+ */
+export function overallStreak(habits: Habit[], today = new Date()): OverallStreak {
+  const protectedDays = new Set<string>();
+  const usedWeeks = new Set<string>();
+  // proteções só valem se seguram a sequência: ficam pendentes até achar um dia feito mais antigo
+  let pending: { day: string; week: string }[] = [];
+  let streak = 0;
+  let d = today;
+  // hoje: conta se já fez algo; em aberto não quebra
+  const st = dayStatus(habits, d);
+  if (st === 'perfeito' || st === 'parcial') streak++;
+  d = subDays(d, 1);
+  for (let i = 0; i < 1000; i++, d = subDays(d, 1)) {
+    const s = dayStatus(habits, d);
+    if (s === 'antes') break;
+    if (s === 'folga') continue;
+    if (s === 'perfeito' || s === 'parcial') {
+      streak++;
+      for (const p of pending) protectedDays.add(p.day);
+      pending = [];
+      continue;
+    }
+    // dia vazio: a proteção salva um por semana
+    const wk = weekKey(d);
+    if (!usedWeeks.has(wk)) {
+      usedWeeks.add(wk);
+      pending.push({ day: iso(d), week: wk });
+      continue;
+    }
+    break;
+  }
+  const broken = streak === 0 && habits.some((h) => h.log.length > 0);
+  return { streak, protectedDays, broken };
+}
+
+/** Maior sequência geral já feita (sem proteção, para os selos). */
+export function bestOverall(habits: Habit[]): number {
+  const all = habits.flatMap((h) => h.log).sort();
+  if (!all.length) return 0;
+  let best = 0;
+  let run = 0;
+  for (let d = parseISO(all[0]); iso(d) <= iso(new Date()); d = addDays(d, 1)) {
+    const s = dayStatus(habits, d);
+    if (s === 'folga') continue;
+    if (s === 'perfeito' || s === 'parcial') best = Math.max(best, ++run);
+    else if (iso(d) !== iso(new Date())) run = 0;
+  }
+  return best;
+}
+
+/* ----------------------------------- Tico ----------------------------------- */
+
+export type TicoMood = 'ok' | 'happy' | 'done' | 'worried' | 'sad' | 'sleep';
+
+export const TICO_STAGES = [
+  { min: 0, id: 0, name: 'Ovo', desc: 'está quase nascendo' },
+  { min: 1, id: 1, name: 'Filhote', desc: 'acabou de sair do ovo' },
+  { min: 3, id: 2, name: 'Com topete', desc: 'ganhou o topete' },
+  { min: 7, id: 3, name: 'De cachecol', desc: 'ganhou o cachecol que a vó tricotou' },
+  { min: 14, id: 4, name: 'De boné', desc: 'ganhou um boné' },
+  { min: 30, id: 5, name: 'Coroado', desc: 'ganhou uma coroa' },
+  { min: 100, id: 6, name: 'Super Tico', desc: 'virou super-herói' },
+] as const;
+
+export const ticoStage = (streak: number) => [...TICO_STAGES].reverse().find((s) => streak >= s.min)!;
+export const nextTicoStage = (streak: number) => TICO_STAGES.find((s) => s.min > streak);
+
+const PHRASES: Record<TicoMood, string[]> = {
+  ok: ['Bora, {n}? Um hábito de cada vez!', 'A vó Rutte disse que hoje é dia de capricho!', 'Me dá um check aí que eu danço!', 'Tô aqui torcendo por você, {n}!'],
+  happy: ['Uhuul! Mais um!', 'Isso aí! A vó vai ficar orgulhosa!', 'Você tá voando hoje, {n}!'],
+  done: ['Dia completo! Bora comemorar!', 'Que orgulho! Vou contar pra vó Rutte!', 'Sequência garantida! Você é demais!'],
+  worried: ['Ei, {n}... já passou das 20h! Falta pouco!', 'Não deixa nossa sequência cair, vai!', 'A vó sempre diz: antes de dormir, termina o que começou.'],
+  sad: ['A sequência caiu... mas eu não desisto de você.', 'Chuva passa. A vó diz que todo dia é dia de recomeçar!'],
+  sleep: ['Zzz... hoje é folga. Descansa também!', 'A vó mandou eu dormir cedo hoje. Zzz...'],
+};
+
+export const ticoPhrase = (mood: TicoMood, name: string, seed = Date.now()) => {
+  const list = PHRASES[mood];
+  return list[Math.abs(Math.floor(seed / 1000)) % list.length].replace('{n}', name || 'você');
+};
+
+/** Humor do Tico agora. */
+export function ticoMood(habits: Habit[], broken: boolean, now = new Date()): TicoMood {
+  const s = dayStatus(habits, now);
+  if (s === 'perfeito') return 'done';
+  if (s === 'folga') return 'sleep';
+  if (s === 'parcial') return now.getHours() >= 20 ? 'worried' : 'happy';
+  if (broken) return 'sad';
+  return now.getHours() >= 20 ? 'worried' : 'ok';
+}
+
+/* ----------------------------------- Selos ----------------------------------- */
+
+export interface Badge {
+  id: string;
+  title: string;
+  desc: string;
+  got: boolean;
+}
+
+export function badgesFor(habits: Habit[]): Badge[] {
+  const best = Math.max(bestOverall(habits), overallStreak(habits).streak);
+  const checks = habits.reduce((n, h) => n + h.log.length, 0);
+  let perfectWeek = false;
+  for (let i = 0; i < 120 && !perfectWeek; i++) {
+    const start = subDays(new Date(), i + 6);
+    perfectWeek = Array.from({ length: 7 }, (_, j) => dayStatus(habits, addDays(start, j))).every((s) => s === 'perfeito' || s === 'folga') &&
+      Array.from({ length: 7 }, (_, j) => dayStatus(habits, addDays(start, j))).some((s) => s === 'perfeito');
+  }
+  return [
+    { id: 'primeiro', title: 'Primeiro passo', desc: 'Criou o primeiro hábito', got: habits.length > 0 },
+    { id: 'check50', title: '50 checks', desc: 'Marcou 50 hábitos feitos', got: checks >= 50 },
+    { id: 'semana', title: 'Semana perfeita', desc: '7 dias com tudo feito', got: perfectWeek },
+    { id: 's7', title: '7 dias seguidos', desc: 'O Tico ganhou o cachecol', got: best >= 7 },
+    { id: 's30', title: '30 dias seguidos', desc: 'O Tico foi coroado', got: best >= 30 },
+    { id: 's100', title: '100 dias seguidos', desc: 'Nasceu o Super Tico', got: best >= 100 },
+  ];
+}

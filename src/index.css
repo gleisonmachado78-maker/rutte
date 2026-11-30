@@ -344,3 +344,27 @@ html .rw-line, html .rw-check, html .rw-steam, html .rw-spark { animation-delay:
 html .rw-blink { animation: rw-blink 4s ease-in-out infinite !important; }
 html .rw-look { animation: rw-look 3.6s ease-in-out infinite !important; }
 html .rw-plant { animation: rw-plant 5s ease-in-out infinite !important; }
+
+/* ---------- Tico, o neto da Rutte (mascote dos hábitos) ---------- */
+@keyframes tico-bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-4px) scale(1.02, 0.98); } }
+@keyframes tico-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-22px) scale(0.97, 1.04); } 75% { transform: translateY(0) scale(1.05, 0.95); } 100% { transform: translateY(0); } }
+@keyframes tico-dance { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg) translateY(-8px); } 75% { transform: rotate(12deg) translateY(-8px); } }
+@keyframes tico-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes tico-flap-l { 50% { transform: rotate(35deg); } }
+@keyframes tico-flap-r { 50% { transform: rotate(-35deg); } }
+@keyframes tico-sweat { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+@keyframes tico-rain { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(22px); opacity: 0; } }
+@keyframes tico-spark { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes tico-zzz { 0%, 100% { transform: translate(0, 0); opacity: 0.4; } 50% { transform: translate(4px, -6px); opacity: 1; } }
+.tico-body { transform-origin: 100px 175px; transform-box: view-box; animation: tico-bob 2.4s ease-in-out infinite; }
+.tico-body.tico-hop { animation: tico-hop 0.45s ease-out; }
+.tico-body.tico-dance { animation: tico-dance 0.5s ease-in-out 4; }
+.tico-blink { transform-origin: 100px 114px; transform-box: view-box; animation: tico-blink 4.2s infinite; }
+.tico-wing-l { transform-origin: 66px 112px; transform-box: view-box; }
+.tico-wing-r { transform-origin: 134px 112px; transform-box: view-box; }
+.tico-flap .tico-wing-l { animation: tico-flap-l 0.18s ease-in-out 8; }
+.tico-flap .tico-wing-r { animation: tico-flap-r 0.18s ease-in-out 8; }
+.tico-sweat { animation: tico-sweat 1.4s ease-in infinite; }
+.tico-rain { animation: tico-rain 0.9s linear infinite; }
+.tico-spark { transform-origin: 100px 120px; transform-box: view-box; animation: tico-spark 1s ease-out forwards; }
+.tico-zzz { animation: tico-zzz 2s ease-in-out infinite; }
