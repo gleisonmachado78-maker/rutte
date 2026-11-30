@@ -1,136 +1,163 @@
 import type { TicoMood } from '@/lib/habits';
 import { cn } from '@/lib/utils';
 
+const SKIN = '#F4C7A1';
+const SKIN_DARK = '#E2A97F';
+const HAIR = '#5B3A29';
+const SHIRT = '#E24B4A';
+const SHIRT_DARK = '#A32D2D';
+const INK = '#2C2C2A';
+
 /**
- * Tico, o neto da Rutte: um passarinho vermelho de óculos redondos (iguais aos da vó).
- * Evolui com a sequência (`stage` 0 = ovo … 6 = Super Tico) e muda de humor.
+ * Tico, o sobrinho da Rutte: um menino de óculos redondos iguais aos da tia, de camiseta vermelha.
+ * Cresce com a sequência (`stage` 0 = bebê … 6 = Super Tico) e muda de humor.
  * `anim`: 'hop' (pulinho) ou 'dance' (comemoração) por cima da respiração de sempre.
  */
-export function Tico({ stage, mood, anim, size = 200, className, onClick, label = 'Tico, o neto da Rutte' }: { stage: number; mood: TicoMood; anim?: 'hop' | 'dance' | null; size?: number; className?: string; onClick?: () => void; label?: string }) {
+export function Tico({ stage, mood, anim, size = 200, className, onClick, label = 'Tico, o sobrinho da Rutte' }: { stage: number; mood: TicoMood; anim?: 'hop' | 'dance' | null; size?: number; className?: string; onClick?: () => void; label?: string }) {
   const happy = mood === 'happy' || mood === 'done';
   const sad = mood === 'sad';
   const sleep = mood === 'sleep';
-  const ey = 114;
-  const scale = stage === 1 ? 0.84 : 1;
+  const baby = stage === 0;
+  const scale = baby ? 0.78 : stage === 1 ? 0.88 : 1;
+  const ey = 88;
 
   return (
-    <svg
-      viewBox="0 0 200 200"
-      width={size}
-      height={size}
-      role="img"
-      aria-label={label}
-      onClick={onClick}
-      className={cn('overflow-visible', onClick && 'cursor-pointer', happy && 'tico-flap', className)}
-    >
-      <ellipse cx="100" cy="190" rx="46" ry="6" className="fill-foreground/10" />
+    <svg viewBox="0 0 200 200" width={size} height={size} role="img" aria-label={label} onClick={onClick} className={cn('overflow-visible', onClick && 'cursor-pointer', happy && 'tico-wave', className)}>
+      <ellipse cx="100" cy="190" rx="42" ry="6" className="fill-foreground/10" />
 
-      {stage === 0 ? (
+      <g transform={`translate(100 188) scale(${scale}) translate(-100 -188)`}>
         <g className={cn('tico-body', anim === 'hop' && 'tico-hop', anim === 'dance' && 'tico-dance')}>
-          <ellipse cx="100" cy="130" rx="42" ry="54" fill="#FFF4F4" stroke="#F09595" strokeWidth="3" />
-          <path d="M66 122 l11 9 l11 -9 l11 9 l11 -9 l11 9 l11 -9" stroke="#E24B4A" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <circle cx="86" cy="146" r="4.5" fill="#E24B4A" />
-          <circle cx="114" cy="156" r="5.5" fill="#E24B4A" />
-          <circle cx="102" cy="98" r="3.5" fill="#E24B4A" />
-          {/* os óculos da vó já esperando o neto */}
-          <g transform="translate(0 -6)" stroke="#2C2C2A" strokeWidth="2.5" fill="none" opacity=".85">
-            <circle cx="88" cy="112" r="8" />
-            <circle cx="112" cy="112" r="8" />
-            <path d="M96 112 h8" />
-          </g>
-        </g>
-      ) : (
-        <g transform={`translate(100 175) scale(${scale}) translate(-100 -175)`}>
-          <g className={cn('tico-body', anim === 'hop' && 'tico-hop', anim === 'dance' && 'tico-dance')}>
-            {/* capa do Super Tico */}
-            {stage >= 6 && <path d="M68 96 Q46 150 58 180 L142 180 Q154 150 132 96 Z" fill="#534AB7" />}
-            {/* pezinhos */}
-            <path d="M88 176 v8 M83 184 h11 M112 176 v8 M107 184 h11" stroke="#EF9F27" strokeWidth="4" strokeLinecap="round" />
-            {/* asas */}
-            <g className="tico-wing-l">
-              <ellipse cx="60" cy="130" rx="14" ry="24" fill="#A32D2D" transform={`rotate(${sad ? 28 : 15} 60 130)`} />
-            </g>
-            <g className="tico-wing-r">
-              <ellipse cx="140" cy="130" rx="14" ry="24" fill="#A32D2D" transform={`rotate(${sad ? -28 : -15} 140 130)`} />
-            </g>
-            {/* corpo e barriga */}
-            <ellipse cx="100" cy="130" rx="44" ry="50" fill="#E24B4A" />
-            <ellipse cx="100" cy="148" rx="28" ry="28" fill="#FFF4F4" />
-            {/* topete */}
-            {stage >= 2 && <path d="M92 82 q2 -18 10 -20 q-2 10 4 16 q4 -10 12 -10 q-6 8 -4 16 Z" fill="#A32D2D" />}
-            {/* boné (vermelho Rutte, aba virada) */}
-            {stage === 4 && (
-              <g>
-                <path d="M68 92 Q100 58 132 92 Z" fill="#791F1F" />
-                <path d="M126 90 q22 -2 26 6 q-14 2 -28 0 Z" fill="#791F1F" />
-                <circle cx="100" cy="72" r="3" fill="#F09595" />
-              </g>
-            )}
-            {/* coroa */}
-            {stage >= 5 && <path d="M76 86 l6 -20 l11 13 l7 -18 l7 18 l11 -13 l6 20 Z" fill="#EF9F27" stroke="#BA7517" strokeWidth="2" strokeLinejoin="round" />}
+          {/* capa do Super Tico */}
+          {stage >= 6 && <path d="M74 118 Q54 160 62 186 L138 186 Q146 160 126 118 Z" fill="#534AB7" />}
+          {/* mochila (aparece dos lados) */}
+          {stage >= 2 && stage < 6 && <rect x="66" y="118" width="68" height="38" rx="10" fill="#EF9F27" />}
 
-            {/* olhos */}
-            {sleep ? (
-              <path d={`M80 ${ey} q8 6 16 0 M104 ${ey} q8 6 16 0`} stroke="#2C2C2A" strokeWidth="3" fill="none" strokeLinecap="round" />
-            ) : happy ? (
-              <path d={`M80 ${ey + 2} q8 -10 16 0 M104 ${ey + 2} q8 -10 16 0`} stroke="#2C2C2A" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-            ) : (
-              <g className="tico-blink">
-                <circle cx="88" cy={ey} r="8.5" fill="#fff" />
-                <circle cx="112" cy={ey} r="8.5" fill="#fff" />
-                <circle cx={sad ? 87 : 90} cy={ey + (sad ? 3 : 1)} r="4.6" fill="#2C2C2A" />
-                <circle cx={sad ? 111 : 114} cy={ey + (sad ? 3 : 1)} r="4.6" fill="#2C2C2A" />
-                <circle cx="91.5" cy={ey - 2} r="1.6" fill="#fff" />
-                <circle cx="115.5" cy={ey - 2} r="1.6" fill="#fff" />
-              </g>
-            )}
-            {/* óculos redondos, iguais aos da vó Rutte */}
-            <g stroke="#2C2C2A" strokeWidth="2.6" fill="none">
-              <circle cx="88" cy={ey} r="12" />
-              <circle cx="112" cy={ey} r="12" />
-              <path d={`M100 ${ey - 1} h0.1`} strokeWidth="5" strokeLinecap="round" />
-              <path d={`M76 ${ey - 2} l-8 -3 M124 ${ey - 2} l8 -3`} />
-            </g>
-            {/* sobrancelhas */}
-            {mood === 'worried' && <path d={`M78 ${ey - 17} l12 4 M122 ${ey - 17} l-12 4`} stroke="#2C2C2A" strokeWidth="3" strokeLinecap="round" />}
-            {sad && <path d={`M78 ${ey - 13} l12 -4 M122 ${ey - 13} l-12 -4`} stroke="#2C2C2A" strokeWidth="3" strokeLinecap="round" />}
+          {/* pernas e tênis */}
+          <rect x="85" y="158" width="10" height="22" rx="4" fill={SKIN} />
+          <rect x="105" y="158" width="10" height="22" rx="4" fill={SKIN} />
+          <path d="M80 186 q0 -8 10 -8 h4 q4 0 4 8 Z" fill="#fff" stroke={SHIRT_DARK} strokeWidth="2" />
+          <path d="M102 186 q0 -8 4 -8 h4 q10 0 10 8 Z" fill="#fff" stroke={SHIRT_DARK} strokeWidth="2" />
+          {/* bermuda */}
+          <path d="M78 148 h44 l-2 16 h-17 l-3 -6 l-3 6 h-17 Z" fill={baby ? '#85B7EB' : '#185FA5'} />
 
-            {/* bico */}
-            <path d={`M92 128 L100 ${happy ? 144 : 138} L108 128 Z`} fill="#EF9F27" />
-            {happy && <path d="M93.5 130 L100 141 L106.5 130 Z" fill="#BA7517" />}
-            {/* bochechas */}
-            <circle cx="72" cy="130" r="6" fill="#F09595" opacity=".8" />
-            <circle cx="128" cy="130" r="6" fill="#F09595" opacity=".8" />
-            {/* cachecol que a vó tricotou */}
-            {stage >= 3 && (
-              <g>
-                <path d="M62 152 Q100 170 138 152 L136 163 Q100 180 64 163 Z" fill="#378ADD" />
-                <path d="M74 158 l2 9 M88 162 l1 9 M112 162 l-1 9 M126 158 l-2 9" stroke="#185FA5" strokeWidth="2" />
-                <rect x="116" y="160" width="11" height="24" rx="3" fill="#185FA5" transform="rotate(-12 121 172)" />
-              </g>
-            )}
+          {/* braço esquerdo (parado) */}
+          <g className="tico-arm-l">
+            <path d={`M78 124 Q68 ${sad ? 146 : 140} ${sad ? 70 : 66} ${sad ? 154 : 150}`} stroke={SKIN} strokeWidth="9" fill="none" strokeLinecap="round" />
           </g>
+          {/* braço direito (acena quando está feliz) */}
+          <g className="tico-arm-r">
+            <path d={`M122 124 Q132 ${sad ? 146 : 140} ${sad ? 130 : 134} ${sad ? 154 : 150}`} stroke={SKIN} strokeWidth="9" fill="none" strokeLinecap="round" />
+          </g>
+
+          {/* camiseta */}
+          <rect x="72" y="114" width="56" height="40" rx="14" fill={baby ? '#F7C1C1' : SHIRT} />
+          <path d="M72 124 l-6 8 l8 6 M128 124 l6 8 l-8 6" fill={baby ? '#F7C1C1' : SHIRT} />
+          {stage >= 6 ? (
+            <text x="100" y="142" textAnchor="middle" fontSize="18" fontWeight="800" fill="#EF9F27">
+              T
+            </text>
+          ) : (
+            !baby && <path d="M100 140 q-7 -7 -7 -11 q0 -5 7 -2 q7 -3 7 2 q0 4 -7 11 Z" fill="#FCEBEB" opacity=".9" />
+          )}
+          {/* alças da mochila */}
+          {stage >= 2 && stage < 6 && <path d="M82 116 v36 M118 116 v36" stroke="#BA7517" strokeWidth="4" strokeLinecap="round" />}
+          {/* medalha de ouro */}
+          {stage >= 5 && stage < 6 && (
+            <g>
+              <path d="M92 116 l8 16 l8 -16" stroke="#378ADD" strokeWidth="4" fill="none" />
+              <circle cx="100" cy="136" r="7" fill="#EF9F27" stroke="#BA7517" strokeWidth="2" />
+            </g>
+          )}
+
+          {/* cabeça */}
+          <circle cx="66" cy={ey + 2} r="6" fill={SKIN_DARK} />
+          <circle cx="134" cy={ey + 2} r="6" fill={SKIN_DARK} />
+          <circle cx="100" cy={ey} r="33" fill={SKIN} />
+          {/* cabelo (bebê: só um cachinho) */}
+          {baby ? (
+            <path d="M98 56 q6 -8 10 -2 q-6 0 -6 6" stroke={HAIR} strokeWidth="3" fill="none" strokeLinecap="round" />
+          ) : (
+            <path d="M68 84 Q66 52 100 52 Q134 52 132 84 Q124 70 112 72 Q104 64 96 70 Q84 66 76 76 Q70 78 68 84 Z" fill={HAIR} />
+          )}
+          {!baby && stage < 4 && <path d="M98 54 q-4 -12 6 -14 q-4 6 2 10" fill={HAIR} />}
+          {/* boné vermelho com a aba virada */}
+          {stage === 4 && (
+            <g>
+              <path d="M66 76 Q68 46 100 46 Q132 46 134 76 Z" fill={SHIRT_DARK} />
+              <path d="M126 74 q20 -2 24 6 q-12 2 -26 0 Z" fill={SHIRT_DARK} />
+              <circle cx="100" cy="50" r="3" fill="#F09595" />
+            </g>
+          )}
+
+          {/* cachecol que a tia tricotou */}
+          {stage >= 3 && (
+            <g>
+              <rect x="76" y="114" width="48" height="10" rx="5" fill="#378ADD" />
+              <path d="M84 116 v6 M94 116 v6 M106 116 v6 M116 116 v6" stroke="#185FA5" strokeWidth="2" />
+              <rect x="110" y="118" width="10" height="22" rx="3" fill="#185FA5" transform="rotate(-10 115 129)" />
+            </g>
+          )}
+          {/* olhos */}
+          {sleep ? (
+            <path d={`M82 ${ey} q6 5 12 0 M106 ${ey} q6 5 12 0`} stroke={INK} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+          ) : happy ? (
+            <path d={`M82 ${ey + 1} q6 -8 12 0 M106 ${ey + 1} q6 -8 12 0`} stroke={INK} strokeWidth="2.8" fill="none" strokeLinecap="round" />
+          ) : (
+            <g className="tico-blink">
+              <circle cx={sad ? 87 : 89} cy={ey + (sad ? 2 : 0)} r="3.8" fill={INK} />
+              <circle cx={sad ? 111 : 113} cy={ey + (sad ? 2 : 0)} r="3.8" fill={INK} />
+              <circle cx="90.3" cy={ey - 1.3} r="1.2" fill="#fff" />
+              <circle cx="114.3" cy={ey - 1.3} r="1.2" fill="#fff" />
+            </g>
+          )}
+          {/* óculos redondos, iguais aos da tia Rutte */}
+          <g stroke={INK} strokeWidth="2.4" fill="none">
+            <circle cx="88" cy={ey} r="10.5" />
+            <circle cx="112" cy={ey} r="10.5" />
+            <path d={`M98.5 ${ey - 1} h3 M77.5 ${ey - 2} l-9 -3 M122.5 ${ey - 2} l9 -3`} />
+          </g>
+          {/* sobrancelhas */}
+          {mood === 'worried' && <path d={`M80 ${ey - 15} l11 3 M120 ${ey - 15} l-11 3`} stroke={HAIR} strokeWidth="3" strokeLinecap="round" />}
+          {sad && <path d={`M80 ${ey - 12} l11 -4 M120 ${ey - 12} l-11 -4`} stroke={HAIR} strokeWidth="3" strokeLinecap="round" />}
+          {/* bochechas */}
+          <circle cx="80" cy={ey + 13} r="5" fill="#F09595" opacity=".7" />
+          <circle cx="120" cy={ey + 13} r="5" fill="#F09595" opacity=".7" />
+          {/* boca */}
+          {baby ? (
+            <g>
+              <circle cx="100" cy={ey + 18} r="6" fill="#85B7EB" />
+              <circle cx="100" cy={ey + 18} r="3" fill="#fff" />
+            </g>
+          ) : happy ? (
+            <path d={`M90 ${ey + 14} q10 12 20 0 Z`} fill={SHIRT_DARK} />
+          ) : sad ? (
+            <path d={`M92 ${ey + 20} q8 -7 16 0`} stroke={INK} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+          ) : mood === 'worried' ? (
+            <path d={`M94 ${ey + 17} h12`} stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+          ) : (
+            <path d={`M92 ${ey + 15} q8 6 16 0`} stroke={INK} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+          )}
         </g>
-      )}
+      </g>
 
       {sleep && (
-        <text x="140" y="74" className="tico-zzz fill-foreground/60" fontSize="16" fontWeight="700">
+        <text x="140" y="52" className="tico-zzz fill-foreground/60" fontSize="16" fontWeight="700">
           z z
         </text>
       )}
-      {mood === 'worried' && <path className="tico-sweat" d="M142 96 q6 10 0 14 q-6 -4 0 -14" fill="#85B7EB" />}
+      {mood === 'worried' && <path className="tico-sweat" d="M138 68 q6 10 0 14 q-6 -4 0 -14" fill="#85B7EB" />}
       {sad && (
         <g>
-          <ellipse cx="100" cy="34" rx="30" ry="12" className="fill-foreground/25" />
-          <ellipse cx="84" cy="30" rx="14" ry="10" className="fill-foreground/25" />
-          <ellipse cx="116" cy="28" rx="16" ry="11" className="fill-foreground/25" />
-          <path className="tico-rain" d="M88 50 v8 M100 52 v8 M112 50 v8" stroke="#378ADD" strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="100" cy="22" rx="30" ry="11" className="fill-foreground/25" />
+          <ellipse cx="84" cy="18" rx="14" ry="9" className="fill-foreground/25" />
+          <ellipse cx="116" cy="16" rx="16" ry="10" className="fill-foreground/25" />
+          <path className="tico-rain" d="M88 37 v8 M100 39 v8 M112 37 v8" stroke="#378ADD" strokeWidth="3" strokeLinecap="round" />
         </g>
       )}
       {anim === 'dance' &&
         Array.from({ length: 8 }, (_, i) => {
           const a = (i * 45 * Math.PI) / 180;
-          return <circle key={i} className="tico-spark" cx={100 + Math.cos(a) * 82} cy={120 + Math.sin(a) * 72} r="5" fill={i % 2 ? '#EF9F27' : '#E24B4A'} />;
+          return <circle key={i} className="tico-spark" cx={100 + Math.cos(a) * 82} cy={110 + Math.sin(a) * 76} r="5" fill={i % 2 ? '#EF9F27' : '#E24B4A'} />;
         })}
     </svg>
   );

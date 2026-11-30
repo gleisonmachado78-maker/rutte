@@ -44,7 +44,7 @@ export function TicoHero({
           {ticoPhrase(mood, name, seed)}
           <span className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-muted" aria-hidden />
         </div>
-        <Tico stage={stage.id} mood={mood} anim={anim} size={170} onClick={onPoke} label={`Tico, o neto da Rutte (${stage.name}). Toque para ele falar.`} />
+        <Tico stage={stage.id} mood={mood} anim={anim} size={170} onClick={onPoke} label={`Tico, o sobrinho da Rutte (${stage.name}). Toque para ele falar.`} />
       </div>
 
       <div className="min-w-0 space-y-4">
@@ -67,7 +67,7 @@ export function TicoHero({
               </p>
             </>
           ) : (
-            <p className="mt-1 text-xs text-foreground/55">Nível máximo. A vó Rutte está orgulhosa!</p>
+            <p className="mt-1 text-xs text-foreground/55">Nível máximo. A tia Rutte está orgulhosa!</p>
           )}
         </div>
 
@@ -214,13 +214,13 @@ export function TicoCard() {
       to="/habits"
       className="group flex items-center gap-3 rounded-xl border border-border bg-card p-3 pr-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
     >
-      <Tico stage={ticoStage(ov.streak).id} mood={mood} size={72} label="Tico, o neto da Rutte" />
+      <Tico stage={ticoStage(ov.streak).id} mood={mood} size={72} label="Tico, o sobrinho da Rutte" />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">
-          {!active.length ? 'O Tico está no ovo' : ov.streak > 0 ? `${ov.streak} ${ov.streak === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Bora começar a sequência?'}
+          {!active.length ? 'O Tico ainda é bebê' : ov.streak > 0 ? `${ov.streak} ${ov.streak === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Bora começar a sequência?'}
         </span>
         <span className="block text-sm text-foreground/60">
-          {!active.length ? 'Crie um hábito para ele nascer' : due.length === 0 ? 'Hoje é folga dos hábitos' : done === due.length ? 'Hábitos de hoje feitos!' : `${done} de ${due.length} hábitos feitos hoje`}
+          {!active.length ? 'Crie um hábito para ele crescer' : due.length === 0 ? 'Hoje é folga dos hábitos' : done === due.length ? 'Hábitos de hoje feitos!' : `${done} de ${due.length} hábitos feitos hoje`}
         </span>
       </span>
       <ChevronRight className="size-4 shrink-0 text-foreground/30 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />

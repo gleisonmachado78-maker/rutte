@@ -77,7 +77,7 @@ export const HABIT_IDEAS: Record<LifeAreaId, string[]> = {
   lazer: ['Fazer algo só por prazer', 'Uma hora de hobby', 'Passeio ao ar livre'],
 };
 
-/* ------------------------------ Sequência geral (Tico) ------------------------------ */
+/* --------------------- Sequência geral (Tico, o sobrinho da Rutte) --------------------- */
 
 export type DayStatus = 'perfeito' | 'parcial' | 'vazio' | 'folga' | 'protegido' | 'futuro' | 'antes';
 
@@ -164,12 +164,12 @@ export function bestOverall(habits: Habit[]): number {
 export type TicoMood = 'ok' | 'happy' | 'done' | 'worried' | 'sad' | 'sleep';
 
 export const TICO_STAGES = [
-  { min: 0, id: 0, name: 'Ovo', desc: 'está quase nascendo' },
-  { min: 1, id: 1, name: 'Filhote', desc: 'acabou de sair do ovo' },
-  { min: 3, id: 2, name: 'Com topete', desc: 'ganhou o topete' },
-  { min: 7, id: 3, name: 'De cachecol', desc: 'ganhou o cachecol que a vó tricotou' },
+  { min: 0, id: 0, name: 'Bebê', desc: 'ainda está de chupeta' },
+  { min: 1, id: 1, name: 'Pequeno', desc: 'deu os primeiros passos' },
+  { min: 3, id: 2, name: 'De mochila', desc: 'começou a ir para a escola' },
+  { min: 7, id: 3, name: 'De cachecol', desc: 'ganhou o cachecol que a tia Rutte tricotou' },
   { min: 14, id: 4, name: 'De boné', desc: 'ganhou um boné' },
-  { min: 30, id: 5, name: 'Coroado', desc: 'ganhou uma coroa' },
+  { min: 30, id: 5, name: 'Medalhista', desc: 'ganhou uma medalha de ouro' },
   { min: 100, id: 6, name: 'Super Tico', desc: 'virou super-herói' },
 ] as const;
 
@@ -177,12 +177,12 @@ export const ticoStage = (streak: number) => [...TICO_STAGES].reverse().find((s)
 export const nextTicoStage = (streak: number) => TICO_STAGES.find((s) => s.min > streak);
 
 const PHRASES: Record<TicoMood, string[]> = {
-  ok: ['Bora, {n}? Um hábito de cada vez!', 'A vó Rutte disse que hoje é dia de capricho!', 'Me dá um check aí que eu danço!', 'Tô aqui torcendo por você, {n}!'],
-  happy: ['Uhuul! Mais um!', 'Isso aí! A vó vai ficar orgulhosa!', 'Você tá voando hoje, {n}!'],
-  done: ['Dia completo! Bora comemorar!', 'Que orgulho! Vou contar pra vó Rutte!', 'Sequência garantida! Você é demais!'],
-  worried: ['Ei, {n}... já passou das 20h! Falta pouco!', 'Não deixa nossa sequência cair, vai!', 'A vó sempre diz: antes de dormir, termina o que começou.'],
-  sad: ['A sequência caiu... mas eu não desisto de você.', 'Chuva passa. A vó diz que todo dia é dia de recomeçar!'],
-  sleep: ['Zzz... hoje é folga. Descansa também!', 'A vó mandou eu dormir cedo hoje. Zzz...'],
+  ok: ['Bora, {n}? Um hábito de cada vez!', 'A tia Rutte disse que hoje é dia de capricho!', 'Me dá um check aí que eu danço!', 'Tô aqui torcendo por você, {n}!'],
+  happy: ['Uhuul! Mais um!', 'Isso aí! A tia vai ficar orgulhosa!', 'Você tá voando hoje, {n}!'],
+  done: ['Dia completo! Bora comemorar!', 'Que orgulho! Vou contar pra tia Rutte!', 'Sequência garantida! Você é demais!'],
+  worried: ['Ei, {n}... já passou das 20h! Falta pouco!', 'Não deixa nossa sequência cair, vai!', 'A tia sempre diz: antes de dormir, termina o que começou.'],
+  sad: ['A sequência caiu... mas eu não desisto de você.', 'Chuva passa. A tia diz que todo dia é dia de recomeçar!'],
+  sleep: ['Zzz... hoje é folga. Descansa também!', 'A tia mandou eu dormir cedo hoje. Zzz...'],
 };
 
 export const ticoPhrase = (mood: TicoMood, name: string, seed = Date.now()) => {
@@ -223,7 +223,7 @@ export function badgesFor(habits: Habit[]): Badge[] {
     { id: 'check50', title: '50 checks', desc: 'Marcou 50 hábitos feitos', got: checks >= 50 },
     { id: 'semana', title: 'Semana perfeita', desc: '7 dias com tudo feito', got: perfectWeek },
     { id: 's7', title: '7 dias seguidos', desc: 'O Tico ganhou o cachecol', got: best >= 7 },
-    { id: 's30', title: '30 dias seguidos', desc: 'O Tico foi coroado', got: best >= 30 },
+    { id: 's30', title: '30 dias seguidos', desc: 'O Tico ganhou a medalha', got: best >= 30 },
     { id: 's100', title: '100 dias seguidos', desc: 'Nasceu o Super Tico', got: best >= 100 },
   ];
 }

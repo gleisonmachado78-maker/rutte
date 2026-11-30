@@ -331,8 +331,8 @@ export function HabitsPage() {
       {active.length === 0 ? (
         <div className="grid place-items-center gap-2 rounded-xl border border-dashed border-border p-8 text-center">
           <Tico stage={0} mood="ok" size={130} />
-          <p className="mt-1 font-semibold">Conheça o Tico, o neto da Rutte</p>
-          <p className="max-w-md text-sm text-foreground/60">Ele ainda está no ovo. Crie o seu primeiro hábito e faça um dia: o Tico nasce e vai crescendo com a sua sequência.</p>
+          <p className="mt-1 font-semibold">Conheça o Tico, o sobrinho da Rutte</p>
+          <p className="max-w-md text-sm text-foreground/60">Ele ainda é um bebê. Crie o seu primeiro hábito e faça um dia: o Tico vai crescendo com a sua sequência.</p>
           <Button className="mt-2" onClick={() => open()}>
             <Plus /> Novo hábito
           </Button>

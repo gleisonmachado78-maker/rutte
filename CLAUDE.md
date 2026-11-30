@@ -197,11 +197,11 @@ height='auto' sem guardar a rolagem (`scrollParent` em note-card) — fazia a te
 Sequência (`currentStreak`) conta só os dias em que o hábito vale; hoje em aberto não quebra. Também melhor sequência e % em 30 dias.
 Cartão com check grande (otimista, `useToggleHabit`) e os últimos 7 dias clicáveis. "Dia completo" comemora. Ideias (`HABIT_IDEAS`) para
 as 3 áreas mais fracas da última Roda da Vida.
-**Tico, o neto da Rutte** (mascote, `components/habits/tico.tsx`, SVG animado com classes `tico-*` em index.css): passarinho vermelho
-de óculos redondos iguais aos da vó. Fase pela sequência geral (`overallStreak`: dias com ao menos 1 hábito feito; folga não conta nem
-quebra; 1 dia vazio por semana salvo pela proteção, só se segurar a sequência): ovo → filhote → topete (3) → cachecol (7) → boné (14) →
-coroa (30) → Super Tico (100); evoluir comemora (`rutte:tico-stage`). Humor (`ticoMood`): ok/feliz/dia completo (dança)/preocupado
-(20h)/triste (sequência caiu)/dormindo (folga); frases citam a "vó Rutte". `habit-widgets.tsx`: TicoHero, HabitCalendar (mês com dias
+**Tico, o sobrinho da Rutte** (mascote, `components/habits/tico.tsx`, SVG animado com classes `tico-*` em index.css): menino de
+camiseta vermelha e óculos redondos iguais aos da tia (acena com o braço quando feliz). Fase pela sequência geral (`overallStreak`: dias com
+ao menos 1 hábito feito; folga não conta nem quebra; 1 dia vazio por semana salvo pela proteção, só se segurar a sequência): bebê de chupeta → pequeno (1) → mochila (3) →
+cachecol que a tia tricotou (7) → boné (14) → medalha (30) → Super Tico de capa (100); evoluir comemora (`rutte:tico-stage`). Humor (`ticoMood`): ok/feliz/dia completo (dança)/preocupado
+(20h)/triste (sequência caiu)/dormindo (folga); frases citam a "tia Rutte". `habit-widgets.tsx`: TicoHero, HabitCalendar (mês com dias
 perfeitos/parciais/protegidos), HabitBadges (selos) e TicoCard (Início). Lembrete das 20h (`useTicoReminder`, com alertas ligados).
 
 ## Indicações (convide um amigo)
