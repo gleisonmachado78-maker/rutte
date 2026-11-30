@@ -11,6 +11,7 @@ import type {
   Dream,
   DreamDeposit,
   FinanceBudget,
+  Habit,
   Exercise,
   FocusSession,
   GratitudeEntry,
@@ -425,6 +426,40 @@ export const api = {
     db.gratitude = (db.gratitude ?? []).filter((g) => g.id !== id);
     persist();
     return delay(undefined);
+  },
+
+  /* ---------------------------------- Hábitos ---------------------------------- */
+  async listHabits(): Promise<Habit[]> {
+    return delay([...(load().habits ?? [])].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
+  },
+  async saveHabit(data: Partial<Habit> & Pick<Habit, 'title'>): Promise<Habit> {
+    const db = load();
+    const list = db.habits ?? [];
+    const prev = data.id ? list.find((h) => h.id === data.id) : undefined;
+    const now = new Date().toISOString();
+    const item: Habit = { days: [0, 1, 2, 3, 4, 5, 6], log: [], ...prev, ...data, id: prev?.id ?? uid('hb'), createdAt: prev?.createdAt ?? now, updatedAt: now };
+    db.habits = prev ? list.map((h) => (h.id === item.id ? item : h)) : [...list, item];
+    persist();
+    return delay(item);
+  },
+  async deleteHabit(id: string): Promise<void> {
+    const db = load();
+    db.habits = (db.habits ?? []).filter((h) => h.id !== id);
+    persist();
+    return delay(undefined);
+  },
+  /** Marca ou desmarca o hábito num dia. */
+  async toggleHabit({ id, date }: { id: string; date: string }): Promise<Habit> {
+    const db = load();
+    let out: Habit | undefined;
+    db.habits = (db.habits ?? []).map((h) => {
+      if (h.id !== id) return h;
+      const log = h.log.includes(date) ? h.log.filter((d) => d !== date) : [...h.log, date].sort();
+      return (out = { ...h, log, updatedAt: new Date().toISOString() });
+    });
+    if (!out) throw new Error('Hábito não encontrado');
+    persist();
+    return delay(out);
   },
 
   /* --------------------------- Finanças e sonhos --------------------------- */

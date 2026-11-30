@@ -439,3 +439,20 @@ export interface DreamPlanConfig {
   /** corrigir o preço do sonho pela inflação */
   inflation: boolean;
 }
+
+/* ------------------------------------- Hábitos ------------------------------------- */
+
+/** Hábito diário com sequência de dias seguidos. */
+export interface Habit {
+  id: string;
+  title: string;
+  /** área da Roda da Vida que o hábito fortalece */
+  area?: LifeAreaId;
+  /** dias da semana em que vale (0 = domingo … 6 = sábado) */
+  days: number[];
+  /** datas feitas (yyyy-MM-dd) */
+  log: string[];
+  archived?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

@@ -8,7 +8,7 @@ import { useUI } from '@/store/ui';
 import { formatKg, newRecordsIn } from '@/lib/gym';
 import { celebrate, markFresh } from '@/lib/fx';
 import { useChat } from '@/store/chat';
-import type { Category, Contact, Dream, Exercise, GymData, Project, Task, TaskInput, WorkoutDay } from '@/types';
+import type { Category, Contact, Dream, Exercise, Habit, GymData, Project, Task, TaskInput, WorkoutDay } from '@/types';
 
 export const qk = {
   tasks: ['tasks'] as const,
@@ -28,6 +28,7 @@ export const qk = {
   links: ['links'] as const,
   dreams: ['dreams'] as const,
   finance: ['finance'] as const,
+  habits: ['habits'] as const,
 };
 
 export const useTasks = () => useQuery({ queryKey: qk.tasks, queryFn: api.listTasks });
@@ -455,6 +456,39 @@ export function useDeleteGratitude() {
     mutationFn: api.deleteGratitude,
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.gratitude }),
     onError: errorToast,
+  });
+}
+
+/* -------------------------------------- Hábitos -------------------------------------- */
+
+export const useHabits = () => useQuery({ queryKey: qk.habits, queryFn: api.listHabits });
+
+export function useSaveHabit() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.saveHabit, onSuccess: () => qc.invalidateQueries({ queryKey: qk.habits }), onError: errorToast });
+}
+
+export function useDeleteHabit() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.deleteHabit, onSuccess: () => qc.invalidateQueries({ queryKey: qk.habits }), onError: errorToast });
+}
+
+/** Marca/desmarca na hora (otimista): o toque responde sem esperar. */
+export function useToggleHabit() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.toggleHabit,
+    onMutate: async ({ id, date }) => {
+      await qc.cancelQueries({ queryKey: qk.habits });
+      const prev = qc.getQueryData<Habit[]>(qk.habits);
+      qc.setQueryData<Habit[]>(qk.habits, (old = []) => old.map((h) => (h.id === id ? { ...h, log: h.log.includes(date) ? h.log.filter((d) => d !== date) : [...h.log, date] } : h)));
+      return { prev };
+    },
+    onError: (err, _v, ctx) => {
+      if (ctx?.prev) qc.setQueryData(qk.habits, ctx.prev);
+      errorToast(err);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: qk.habits }),
   });
 }
 

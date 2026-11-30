@@ -1,5 +1,6 @@
 import { Check, Crown, NotebookPen, Sparkles, Timer, CircleCheck } from 'lucide-react';
 import { useAuth } from '@/components/auth/auth-gate';
+import { InviteCard } from '@/components/settings/invite-card';
 import { useFocusSessions, useNotes, useTasks } from '@/hooks/use-data';
 import { currentPlan, formatPrice, PLANS, yearlyNote } from '@/lib/plans';
 import { cn } from '@/lib/utils';
@@ -47,6 +48,8 @@ export function PlanTab() {
           Você faz parte do beta: todos os recursos estão liberados. Quando os planos pagos chegarem, avisaremos com antecedência e nada do que você já cadastrou será perdido.
         </p>
       </section>
+
+      <InviteCard />
 
       <section aria-labelledby="planos-futuros" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <h2 id="planos-futuros" className="text-lg font-bold">Planos</h2>

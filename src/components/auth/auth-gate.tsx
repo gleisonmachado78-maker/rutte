@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { LandingPage } from '@/pages/landing';
 import { api, readLocalDb } from '@/services/api';
 import { getMyProfile, OWNER_EMAIL, touchProfile } from '@/services/profiles';
+import { claimInvite } from '@/lib/referral';
 import { flushSync, setRemoteListener, startSync, stopSync } from '@/services/sync';
 
 /** Último perfil conhecido neste aparelho: deixa abrir na hora (e sem internet) quem já foi aprovado. */
@@ -33,11 +34,13 @@ const writeProfileCache = (uid: string, p: ProfileCache) => {
 interface AuthInfo {
   /** e-mail da conta (null no modo sem login) */
   email: string | null;
+  /** id da conta (null no modo sem login) */
+  userId: string | null;
   /** administrador (pode ver e ajustar as outras contas) */
   isAdmin: boolean;
   signOut: () => Promise<void>;
 }
-const AuthContext = createContext<AuthInfo>({ email: null, isAdmin: false, signOut: async () => {} });
+const AuthContext = createContext<AuthInfo>({ email: null, userId: null, isAdmin: false, signOut: async () => {} });
 export const useAuth = () => useContext(AuthContext);
 
 /* ----------------------------------- Visual comum ----------------------------------- */
@@ -417,6 +420,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
           // confirma que a resposta é desta conta; se não vier, lê o perfil direto
           const profile = touched && touched.id === uid ? touched : await getMyProfile(uid);
           if (!alive || !profile) return null;
+          // veio por um link de convite: registra quem convidou (uma vez)
+          void claimInvite(uid);
           if (profile.name_locked && profile.name) api.applyAdminName(profile.name);
           const p = { admin: owner || profile.role === 'admin', blocked: !!profile.blocked, approved: owner || profile.role === 'admin' || profile.approved !== false };
           writeProfileCache(uid, p);
@@ -450,7 +455,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     };
   }, [uid, attempt, qc]);
 
-  if (!cloudEnabled) return <AuthContext.Provider value={{ email: null, isAdmin: false, signOut: async () => {} }}>{children}</AuthContext.Provider>;
+  if (!cloudEnabled) return <AuthContext.Provider value={{ email: null, userId: null, isAdmin: false, signOut: async () => {} }}>{children}</AuthContext.Provider>;
   if (session === undefined) return <Splash text="Abrindo a Rutte…" />;
   if (recovery && session) return <NewPasswordScreen onDone={() => setRecovery(false)} />;
   if (!session) {
@@ -512,5 +517,5 @@ export function AuthGate({ children }: { children: ReactNode }) {
     await supabase?.auth.signOut();
     qc.clear();
   };
-  return <AuthContext.Provider value={{ email: session.user.email ?? null, isAdmin, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ email: session.user.email ?? null, userId: session.user.id, isAdmin, signOut }}>{children}</AuthContext.Provider>;
 }

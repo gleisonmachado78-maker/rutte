@@ -10,6 +10,8 @@ import {
   DatabaseBackup,
   Dumbbell,
   Ellipsis,
+  Flame,
+  Gift,
   GraduationCap,
   HandHeart,
   Layers,
@@ -81,6 +83,7 @@ const NAV: NavEntry[] = [
   { to: '/links', label: 'Links', icon: Link2, group: 'organizar' },
   { to: '/assistant', label: 'Rutte IA', short: 'IA', icon: Sparkles, group: 'organizar' },
   { to: '/life', label: 'Roda da Vida', short: 'Roda', icon: ChartPie, module: 'life', group: 'evoluir' },
+  { to: '/habits', label: 'Hábitos', icon: Flame, group: 'evoluir' },
   { to: '/finance', label: 'Sonhos e metas', short: 'Sonhos', icon: Target, personalOnly: true, group: 'evoluir' },
   { to: '/gym', label: 'Academia', short: 'Treino', icon: Dumbbell, personalOnly: true, module: 'gym', group: 'evoluir' },
   { to: '/gratitude', label: 'Gratidão', icon: HandHeart, group: 'evoluir' },
@@ -276,6 +279,16 @@ function AccountMenu({ collapsed }: { collapsed?: boolean }) {
           <DropdownMenuItem onSelect={toggleTheme}>
             {theme === 'dark' ? <Sun /> : <Moon />} {theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
           </DropdownMenuItem>
+          {auth.userId && (
+            <DropdownMenuItem
+              onSelect={() => {
+                setMobileMenu(false);
+                navigate('/settings?tab=plano#convidar');
+              }}
+            >
+              <Gift /> Convidar amigos
+            </DropdownMenuItem>
+          )}
           {auth.isAdmin && (
             <DropdownMenuItem
               onSelect={() => {

@@ -26,6 +26,7 @@ const GratitudePage = lazyPage(() => import('@/pages/gratitude'), (m) => m.Grati
 const LifePage = lazyPage(() => import('@/pages/life'), (m) => m.LifePage);
 const NotesPage = lazyPage(() => import('@/pages/notes'), (m) => m.NotesPage);
 const LinksPage = lazyPage(() => import('@/pages/links'), (m) => m.LinksPage);
+const HabitsPage = lazyPage(() => import('@/pages/habits'), (m) => m.HabitsPage);
 const TasksPage = lazyPage(() => import('@/pages/tasks'), (m) => m.TasksPage);
 
 
@@ -59,6 +60,7 @@ function PrivateRoutes() {
         <Route path="notes" element={<NotesPage />} />
         <Route path="links" element={<LinksPage />} />
         <Route path="library" element={<LibraryPage />} />
+        <Route path="habits" element={<HabitsPage />} />
         <Route path="finance" element={<FinancePage />} />
         <Route path="gratitude" element={<GratitudePage />} />
         <Route path="admin" element={<AdminPage />} />

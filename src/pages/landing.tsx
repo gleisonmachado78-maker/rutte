@@ -18,12 +18,14 @@ import {
   Sparkles,
   Timer,
   type LucideIcon,
+  Gift,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { DevCredit } from '@/components/brand/credit';
 import { RutteLogo } from '@/components/brand/rutte';
 import { formatPrice, PLANS, yearlyNote } from '@/lib/plans';
+import { pendingInvite } from '@/lib/referral';
 import { cn } from '@/lib/utils';
 
 /**
@@ -151,6 +153,7 @@ function Section({ id, eyebrow, title, desc, children, className }: { id?: strin
 }
 
 export function LandingPage({ onAuth }: { onAuth?: (m: AuthMode) => void }) {
+  const invited = !!pendingInvite();
   const [open, setOpen] = useState<number | null>(0);
   const nav = [
     ['#recursos', 'Recursos'],
@@ -190,9 +193,15 @@ export function LandingPage({ onAuth }: { onAuth?: (m: AuthMode) => void }) {
         {/* --------------------------------- herói --------------------------------- */}
         <section className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr]">
           <div className="text-center lg:text-left">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80">
-              <span className="size-1.5 rounded-full bg-emerald-400" /> Beta aberto · todos os recursos liberados
-            </span>
+            {invited ? (
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#FF2E3B]/50 bg-[#B91B1C]/15 px-3 py-1 text-xs font-semibold text-white">
+                <Gift className="size-3.5 text-[#FF2E3B]" aria-hidden /> Você recebeu um convite: crie sua conta e vocês dois ganham 1 mês de Pro
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80">
+                <span className="size-1.5 rounded-full bg-emerald-400" /> Beta aberto · todos os recursos liberados
+              </span>
+            )}
             <h1 className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight [text-wrap:balance] sm:text-6xl">
               Organize o que você precisa fazer. <span className="text-[#FF2E3B]">Evolua</span> no que você precisa ser.
             </h1>

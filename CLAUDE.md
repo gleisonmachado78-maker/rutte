@@ -191,6 +191,21 @@ e `text` simples (busca/prévia/afazer); nota antiga sem `html` abre via `textTo
 + fonte da nota (`NoteBox.font`, `lib/note-fonts.ts`; Google Fonts extras só carregam ao abrir as Notas). Não usar textarea com
 height='auto' sem guardar a rolagem (`scrollParent` em note-card) — fazia a tela pular para cima ao digitar.
 
+## Hábitos (rota /habits)
+
+`src/pages/habits.tsx`, `src/lib/habits.ts`: `Database.habits` (título, área da Roda da Vida, dias da semana, `log` com as datas feitas).
+Sequência (`currentStreak`) conta só os dias em que o hábito vale; hoje em aberto não quebra. Também melhor sequência e % em 30 dias.
+Cartão com check grande (otimista, `useToggleHabit`) e os últimos 7 dias clicáveis. "Dia completo" comemora. Ideias (`HABIT_IDEAS`) para
+as 3 áreas mais fracas da última Roda da Vida.
+
+## Indicações (convide um amigo)
+
+`src/lib/referral.ts` + `components/settings/invite-card.tsx` (Configurações → Plano, e "Convidar amigos" no menu da conta). Link
+`https://rutte.vercel.app/?convite=<8 primeiros caracteres do id>`; `captureInvite()` (main.tsx) guarda o código e `claimInvite()` registra
+depois do login (auth-gate, após o perfil). Banco: `supabase/indicacoes.sql` (coluna `profiles.referred_by`, RPCs
+`rutte_register_referral` — só contas novas de até 7 dias, uma vez — e `rutte_my_referrals`). O "mês de Pro" é crédito para quando a
+cobrança começar (conta os amigos aprovados). Sem o SQL rodado, o cartão mostra só o link (sem contador).
+
 ## Sonhos e metas (rota /finance)
 
 `/finance` (`src/pages/finance.tsx`, `src/lib/finance.ts`; só no contexto Pessoal). Feito para ser **simples**: contas sem juros nem
